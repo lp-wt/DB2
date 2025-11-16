@@ -1,0 +1,74 @@
+Model the following University information system as a graph model, and
+answer the following queries using Cypher.University has various departments like Physics, Geography, Computer etc.
+Each department conducts various courses and a course may be conducted by multiple departments. Every course may have recommendations provided by 
+people.
+Ans----------------------------------------------------------------------------------------------------------------------------------------------
+High-Level Graph Model:
+(Department) --CONDUCTS--> (Course)
+(Person) ----RECOMMENDS {rating}----> (Course)
+
+Create Nodes + Relationships:
+// Departments
+CREATE 
+(d1:Department {deptId:1, name:'Physics', location:'Block A'}),
+(d2:Department {deptId:2, name:'Geography', location:'Block B'}),
+(d3:Department {deptId:3, name:'Computer Science', location:'Block C'}),
+(d4:Department {deptId:4, name:'Mathematics', location:'Block D'});
+
+// Courses
+CREATE
+(c1:Course {courseId:101, name:'Quantum Mechanics', credits:4}),
+(c2:Course {courseId:102, name:'Thermodynamics', credits:3}),
+(c3:Course {courseId:103, name:'GIS Mapping', credits:4}),
+(c4:Course {courseId:104, name:'Data Structures', credits:4}),
+(c5:Course {courseId:105, name:'Discrete Mathematics', credits:4}),
+(c6:Course {courseId:106, name:'Linear Algebra', credits:3});
+
+// Department–Course Relations
+CREATE
+(d1)-[:CONDUCTS]->(c1),
+(d1)-[:CONDUCTS]->(c2),
+(d2)-[:CONDUCTS]->(c3),
+(d3)-[:CONDUCTS]->(c4),
+(d4)-[:CONDUCTS]->(c5),
+(d4)-[:CONDUCTS]->(c6),
+
+// Shared courses (multiple departments)
+(d3)-[:CONDUCTS]->(c5),   // Discrete Math also taught by CS
+(d3)-[:CONDUCTS]->(c6),   // Linear Algebra also taught by CS
+(d2)-[:CONDUCTS]->(c6);   // Linear Algebra also taught by Geography
+
+// People recommending courses
+CREATE 
+(p1:Person {personId:1, name:'Alice'}),
+(p2:Person {personId:2, name:'Bob'}),
+(p3:Person {personId:3, name:'Carol'});
+
+// Recommendations
+CREATE
+(p1)-[:RECOMMENDS {rating:5}]->(c3),
+(p2)-[:RECOMMENDS {rating:4}]->(c3),
+(p3)-[:RECOMMENDS {rating:5}]->(c6),
+(p1)-[:RECOMMENDS {rating:3}]->(c1);
+
+Queries
+a. List the details of all departments:
+MATCH (d:Department)
+RETURN d;
+
+b. List the names of courses provided by Physics department
+MATCH (d:Department {name:'Physics'})-[:CONDUCTS]->(c:Course)
+RETURN c.name;
+
+c. Most recommended course in Geography department
+MATCH (d:Department {name:'Geography'})-[:CONDUCTS]->(c:Course)
+MATCH (p:Person)-[r:RECOMMENDS]->(c)
+WITH c, SUM(r.rating) AS totalRating
+RETURN c.name AS course, totalRating
+ORDER BY totalRating DESC
+LIMIT 1;
+
+d. List the names of common courses across Mathematics and Computer Science
+MATCH (math:Department {name:'Mathematics'})-[:CONDUCTS]->(c:Course),
+      (cs:Department {name:'Computer Science'})-[:CONDUCTS]->(c)
+RETURN c.name AS commonCourse;

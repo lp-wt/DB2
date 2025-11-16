@@ -1,0 +1,58 @@
+Model the following Laptop manufacturing information system as a graph model, and answer the 
+following queries using Cypher.Consider an Laptop manufacturing industries which
+ produces different types of laptops. A customer can buya laptop, recommend or rate a the product.
+Ans------------------------------------------------------------------------------------------------------------
+
+Labels and Relationships:
+
+Labels:
+Laptop → model, company, specs
+Customer → name, city
+Company → name, location
+
+Relationships:
+(:Company)-[:PRODUCES]->(:Laptop)
+(:Customer)-[:BOUGHT]->(:Laptop)
+(:Customer)-[:RATED {stars}]->(:Laptop)
+(:Customer)-[:RECOMMENDED]->(:Customer)
+
+Graph Model:
+(Company)-[:PRODUCES]->(Laptop)
+(Customer)-[:BOUGHT]->(Laptop)
+(Customer)-[:RATED]->(Laptop)
+(Customer)-[:RECOMMENDED]->(Customer)
+---
+ Create Nodes and Relationships:
+// Companies
+CREATE (c1:Company {name:"DELL"}),
+ (c2:Company {name:"HP"})
+
+// Laptops
+CREATE (l1:Laptop {model:"Dell XPS 13", company:"DELL", specs:"i7, 16GB, 512GB SSD"}),
+ (l2:Laptop {model:"HP Pavilion", company:"HP", specs:"i5, 8GB, 256GB SSD"})
+
+// Customers
+CREATE (cust1:Customer {name:"Ravi", city:"Pune"}),
+ (cust2:Customer {name:"Sita", city:"Mumbai"})
+
+// Relationships
+CREATE (c1)-[:PRODUCES]->(l1),
+ (c2)-[:PRODUCES]->(l2)
+CREATE (cust1)-[:BOUGHT]->(l1),
+ (cust2)-[:BOUGHT]->(l2)
+CREATE (cust1)-[:RATED {stars:5}]->(l1),
+ (cust2)-[:RATED {stars:4}]->(l2)
+CREATE (cust1)-[:RECOMMENDED]->(cust2)
+---
+ Queries
+a) List characteristics of a laptop (e.g., Dell XPS 13)
+MATCH (l:Laptop {model:"Dell XPS 13"})
+RETURN l.specs
+
+b) List names of customers who bought a “DELL” laptop
+MATCH (cust:Customer)-[:BOUGHT]->(l:Laptop {company:"DELL"})
+RETURN cust.name
+
+c) List customers who purchased a specific device (example: HP Pavilion)
+MATCH (cust:Customer)-[:BOUGHT]->(l:Laptop {model:"HP Pavilion"})
+RETURN cust.name

@@ -1,0 +1,73 @@
+Model the following nursery management information as a graph model,
+and answer the following queries using Cypher.
+Nursery content various types of plants, fertilizers and required products. 
+Customer visit the nursery or use an app , purchase the plants and necessary 
+products also rate and recommend the app
+
+Ans----------------------------------------------------------------------------------------------
+Labels and Relationships:
+Labels:
+Plant → name, type, category
+Fertilizer → name, brand
+Product → name, category
+Customer → name, city
+Supplier → name, city
+
+Relationships:
+(:Customer)-[:PURCHASED {qty, date}]->(:Plant)
+(:Customer)-[:RATED {stars}]->(:Plant)
+(:Customer)-[:RECOMMENDED]->(:Customer)
+(:Supplier)-[:SUPPLIES]->(:Plant)
+(:Plant)-[:REQUIRES]->(:Fertilizer)
+
+Graph Model:
+(Customer)-[:PURCHASED]->(Plant)<-[:SUPPLIES]-(Supplier)
+(Customer)-[:RATED]->(Plant)
+(Customer)-[:RECOMMENDED]->(Customer)
+(Plant)-[:REQUIRES]->(Fertilizer)
+---
+ Create Nodes and Relationships
+// Plants
+CREATE (p1:Plant {name:"Rose", type:"Flowering"}),
+ (p2:Plant {name:"Tulip", type:"Flowering"}),
+ (p3:Plant {name:"Creeper", type:"Climber"})
+
+// Fertilizers
+CREATE (f1:Fertilizer {name:"GrowFast", brand:"GreenCorp"})
+
+// Suppliers
+CREATE (s1:Supplier {name:"Sunny Nursery", city:"Pune"}),
+ (s2:Supplier {name:"Green Supplies", city:"Mumbai"})
+
+// Customers
+CREATE (c1:Customer {name:"Ravi", city:"Pune"}),
+ (c2:Customer {name:"Sita", city:"Nashik"})
+
+// Relationships
+CREATE (c1)-[:PURCHASED {qty:300, date:"2025-11-07"}]->(p1),
+ (c2)-[:PURCHASED {qty:600, date:"2025-11-08"}]->(p3)
+CREATE (c1)-[:RATED {stars:5}]->(p1),
+ (c2)-[:RECOMMENDED]->(c1)
+CREATE (s1)-[:SUPPLIES]->(p3),
+ (s2)-[:SUPPLIES]->(p3)
+CREATE (p1)-[:REQUIRES]->(f1)
+---
+ Queries
+a) List types of plants
+MATCH (p:Plant)
+RETURN DISTINCT p.type
+
+b) List popular flowering plants (example: rated >=4)
+MATCH (p:Plant)<-[r:RATED]-(c:Customer)
+WHERE p.type="Flowering" AND r.stars >= 4
+RETURN p.name
+
+c) List plants sold with qty>500 in last 2 days
+MATCH (c:Customer)-[pu:PURCHASED]->(p:Plant)
+WHERE pu.qty > 500 AND pu.date >= "2025-11-06"
+RETURN p.name
+
+d) List suppliers in decreasing order who supply “Creepers”
+MATCH (s:Supplier)-[:SUPPLIES]->(p:Plant {name:"Creeper"})
+RETURN s.name
+ORDER BY s.name DESC

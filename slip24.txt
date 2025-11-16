@@ -1,0 +1,58 @@
+Model the following Library information system as a graph model,and answer
+the following queries using Cypher.Consider a library information system having different types of books like text, 
+reference, bibliography etc. A student can buy one or more types of book. A student can recommend or rate a book according to its type.
+Ans----------------------------------------------------------------------------------------------------------------------------------------------
+Labels and Relationships:
+Labels:
+Book → title, type
+Student → name, class
+
+Relationships:
+(:Student)-[:BOUGHT]->(:Book)
+(:Student)-[:RECOMMENDED {rating}]->(:Book)
+
+Graph Model:
+(Student)-[:BOUGHT]->(Book)
+(Student)-[:RECOMMENDED {rating}]->(Book)
+---
+ Create Nodes and Relationships:
+// Books
+CREATE (b1:Book {title:"Maths Text", type:"Text"}),
+ (b2:Book {title:"Physics Ref", type:"Reference"}),
+ (b3:Book {title:"History Bib", type:"Bibliography"}),
+ (b4:Book {title:"Chem Text", type:"Text"})
+
+// Students
+CREATE (s1:Student {name:"Ravi"}),
+ (s2:Student {name:"Sita"}),
+ (s3:Student {name:"Amit"})
+
+// Relationships
+CREATE (s1)-[:BOUGHT]->(b1),
+ (s1)-[:BOUGHT]->(b2),
+ (s2)-[:BOUGHT]->(b4),
+ (s2)-[:RECOMMENDED {rating:5}]->(b4),
+ (s3)-[:BOUGHT]->(b3),
+ (s3)-[:RECOMMENDED {rating:3}]->(b3)
+---
+ Queries
+a) List books of type “Text”
+MATCH (b:Book {type:"Text"})
+RETURN b.title
+
+b) List students who bought both Text and Reference books
+MATCH (s:Student)-[:BOUGHT]->(b1:Book {type:"Text"}),
+ (s)-[:BOUGHT]->(b2:Book {type:"Reference"})
+RETURN s.name
+
+c) List the most recommended book type
+MATCH (s:Student)-[r:RECOMMENDED]->(b:Book)
+RETURN b.type, COUNT(r) AS recommendations
+ORDER BY recommendations DESC
+LIMIT 1
+
+d) List students who bought more than one type of book
+MATCH (s:Student)-[:BOUGHT]->(b:Book)
+WITH s, COUNT(DISTINCT b.type) AS typeCount
+WHERE typeCount > 1
+RETURN s.name

@@ -1,0 +1,77 @@
+answer the following queries using Cypher.Consider the doctors in and around Pune. Each Doctor is specialized in
+some stream like Pediatric, Gynaec, Heart Specialist, Cancer Specialist, ENT, etc. A doctor may be a visiting doctor across many hospitals or he 
+may own a clinic. A person can provide a review/can recommend a doctor.
+Ans--------------------------------------------------------------------------------------------
+
+Labels and Relationships:
+
+Labels:
+Doctor → name, specialization
+Hospital → name, area
+Clinic → name, area
+Person → name, city
+
+Relationships:
+(:Doctor)-[:VISITS]->(:Hospital)
+(:Doctor)-[:OWNS]->(:Clinic)
+(:Person)-[:REVIEWED {rating}]->(:Doctor)
+(:Person)-[:RECOMMENDED]->(:Doctor)
+
+Graph Model:
+(Doctor)-[:VISITS]->(Hospital)
+(Doctor)-[:OWNS]->(Clinic)
+(Person)-[:REVIEWED]->(Doctor)
+(Person)-[:RECOMMENDED]->(Doctor)
+
+ Create Nodes and Relationships:
+
+// Doctors
+CREATE (d1:Doctor {name:"Dr. A", specialization:"Pediatrics"}),
+ (d2:Doctor {name:"Dr. B", specialization:"Orthopedic"}),
+ (d3:Doctor {name:"Dr. C", specialization:"Heart Specialist"})
+
+// Hospitals
+CREATE (h1:Hospital {name:"Seren Medows", area:"Pune"}),
+ (h2:Hospital {name:"City Hospital", area:"Pune"}),
+ (h3:Hospital {name:"Green Care", area:"Pune"})
+
+// Clinics
+CREATE (c1:Clinic {name:"Dr. A Clinic", area:"Pune"})
+
+// Persons
+CREATE (p1:Person {name:"Ravi"}),
+ (p2:Person {name:"Simran"})
+
+// Relationships
+CREATE (d1)-[:VISITS]->(h1),
+ (d1)-[:VISITS]->(h2),
+ (d1)-[:VISITS]->(h3),
+ (d2)-[:VISITS]->(h2),
+ (d3)-[:OWNS]->(c1)
+CREATE (p1)-[:RECOMMENDED]->(d1),
+ (p2)-[:REVIEWED {rating:5}]->(d1)
+
+ Queries
+a) List Orthopedic doctors in Pune
+MATCH (d:Doctor)-[:VISITS]->(h:Hospital {area:"Pune"})
+WHERE d.specialization="Orthopedic"
+RETURN d.name
+
+b) List doctors with specialization “Pediatrics”
+MATCH (d:Doctor)
+WHERE d.specialization="Pediatrics"
+RETURN d.name
+
+c) Most recommended Pediatrics in Seren Medows
+MATCH (p:Person)-[:RECOMMENDED]->(d:Doctor)-[:VISITS]->(h:Hospital {name:"Seren 
+Medows"})
+WHERE d.specialization="Pediatrics"
+RETURN d.name, count(p) AS recommendations
+ORDER BY recommendations DESC
+LIMIT 1
+
+d) List all doctors who visit more than 2 hospitals
+MATCH (d:Doctor)-[:VISITS]->(h:Hospital)
+WITH d, count(h) AS hosp_count
+WHERE hosp_count > 2
+RETURN d.name

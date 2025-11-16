@@ -1,0 +1,62 @@
+Model the following Medical information as a graph model, and answerthe following queries using Cypher.
+There are various brands of medicine like Dr. Reddy, Cipla, SunPharma etc.Their uses vary across different states in India. The uses of medicine is
+measuredas %, with a high use defined as >=90%, Medium Use between 50 to 90%, and Low Use<50%. Each medicine manufactures various types of
+medicine products like Tablet, Syrup, and Powder etc.
+Ans---------------------------------------------------------------------------------------------------------------------------------
+
+ Labels and Relationships:
+Labels:
+Medicine → name, brand
+Product → type (Tablet, Syrup, Powder)
+State → name
+
+Relationships:
+(:Medicine)-[:HAS_PRODUCT]->(:Product)
+(:Medicine)-[:USED_IN {percentage}]->(:State)
+
+Graph Model:
+(Medicine)-[:HAS_PRODUCT]->(Product)
+(Medicine)-[:USED_IN {percentage}]->(State)
+---
+ Create Nodes and Relationships:
+// Medicines
+CREATE (m1:Medicine {name:"Paracetamol", brand:"Cipla"}),
+ (m2:Medicine {name:"Amoxicillin", brand:"Dr. Reddy"}),
+ (m3:Medicine {name:"Vitamin C", brand:"SunPharma"})
+
+// Products
+CREATE (p1:Product {type:"Tablet"}),
+ (p2:Product {type:"Syrup"}),
+ (p3:Product {type:"Powder"}
+
+// States
+CREATE (s1:State {name:"Rajasthan"}),
+ (s2:State {name:"Gujarat"})
+
+// Relationships
+CREATE (m1)-[:HAS_PRODUCT]->(p1),
+ (m1)-[:USED_IN {percentage:95}]->(s1),
+ (m1)-[:USED_IN {percentage:80}]->(s2)
+CREATE (m2)-[:HAS_PRODUCT]->(p2),
+ (m2)-[:USED_IN {percentage:92}]->(s1)
+CREATE (m3)-[:HAS_PRODUCT]->(p3),
+ (m3)-[:USED_IN {percentage:88}]->(s2)
+---
+ Queries
+a) List names of all medicines
+MATCH (m:Medicine)
+RETURN m.name
+
+b) List medicines highly used in Rajasthan (>=90%)
+MATCH (m:Medicine)-[u:USED_IN]->(s:State {name:"Rajasthan"})
+WHERE u.percentage >= 90
+RETURN m.name
+
+c) List highly used tablets in Gujarat
+MATCH (m:Medicine)-[:HAS_PRODUCT]->(p:Product {type:"Tablet"})-[:USED_IN]->(s:State 
+{name:"Gujarat"})
+RETURN m.name
+
+d) List medicine names manufacturing "Powder"
+MATCH (m:Medicine)-[:HAS_PRODUCT]->(p:Product {type:"Powder"})
+RETURN m.name

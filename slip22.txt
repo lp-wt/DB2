@@ -1,0 +1,70 @@
+Model the following Car Showroom information as a graph model,and answer 
+ the queries using Cypher. Consider a car showroom with different models of cars like sofas Honda city, Skoda, Creta, Swift, Ertiga etc. Showroom is
+ divided into different sections, onesection for each car model; each section is handled by a sales staff. Asales staff can handle one or more sections.
+ Customer may enquire about car. An enquiry may result in a purchase by the customer.
+
+Ans-----------------------------------------------------------------------------------------------------------------------
+ Labels and Relationships:
+Labels:
+Car → model, brand
+Section → name
+Staff → name
+Customer → name, city
+
+Relationships:
+(:Section)-[:HAS_CAR]->(:Car)
+(:Staff)-[:HANDLES]->(:Section)
+(:Customer)-[:ENQUIRED]->(:Car)
+(:Customer)-[:PURCHASED]->(:Car)
+
+Graph Model:
+(Staff)-[:HANDLES]->(Section)-[:HAS_CAR]->(Car)
+(Customer)-[:ENQUIRED]->(Car)
+(Customer)-[:PURCHASED]->(Car)
+---
+ Create Nodes and Relationships:
+// Cars
+CREATE (c1:Car {model:"Honda City"}),
+ (c2:Car {model:"Skoda"}),
+ (c3:Car {model:"Creta"}),
+ (c4:Car {model:"Swift"})
+// Sections
+CREATE (s1:Section {name:"City Section"}),
+ (s2:Section {name:"Skoda Section"})\
+
+// Staff
+CREATE (st1:Staff {name:"Mr. Narayan"}),
+ (st2:Staff {name:"Ms. Priya"})
+
+// Customers
+CREATE (cu1:Customer {name:"Ravi"}),
+ (cu2:Customer {name:"Sita"})
+
+// Relationships
+CREATE (s1)-[:HAS_CAR]->(c1),
+ (s2)-[:HAS_CAR]->(c2)
+CREATE (st1)-[:HANDLES]->(s1),
+ (st1)-[:HANDLES]->(s2)
+CREATE (cu1)-[:ENQUIRED]->(c1),
+ (cu1)-[:PURCHASED]->(c1),
+ (cu2)-[:ENQUIRED]->(c2)
+---
+ Queries
+a) List types of cars available
+MATCH (c:Car)
+RETURN c.model
+
+b) List sections handled by Mr. Narayan
+MATCH (st:Staff {name:"Mr. Narayan"})-[:HANDLES]->(sec:Section)
+RETURN sec.name
+
+c) List customers who only enquired but did not purchase
+MATCH (cu:Customer)-[:ENQUIRED]->(c:Car)
+WHERE NOT (cu)-[:PURCHASED]->(:Car)
+RETURN cu.name
+
+d) List the highly sold car model
+MATCH (c:Car)<-[:PURCHASED]-(cu:Customer)
+RETURN c.model, COUNT(cu) AS sales
+ORDER BY sales DESC
+LIMIT 1

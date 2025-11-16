@@ -1,0 +1,70 @@
+Model the following food service industry information as a graph model, and answer the following queries using Cypher.
+Consider food service industries like ZOMATO, Swiggy around us. Popular restaurants are connected to these industries to increase sell. A 
+person order food through this industry and get offers. A person give rate(1-5 stars) to company its facility/facilities. and can recommend this to his/her friends
+Ans----------------------------------------------------------------------
+Labels and Relationships:
+
+Labels:
+Person → name, age, city
+Company → name (Zomato, Swiggy)
+Restaurant → name, area, rating
+
+Relationships:
+(:Person)-[:ORDERED {date}]->(:Company)
+(:Person)-[:RATED {stars}]->(:Company)
+(:Company)-[:PARTNERED_WITH]->(:Restaurant)
+(:Person)-[:RECOMMENDED]->(:Person)
+Graph Model:
+(Person)-[:ORDERED {date}]->(Company)-[:PARTNERED_WITH]->(Restaurant)
+(Person)-[:RATED {stars}]->(Company)
+(Person)-[:RECOMMENDED]->(Person)
+
+ Create Nodes and Relationships:
+// Companies
+CREATE (c1:Company {name:"Zomato"}),
+ (c2:Company {name:"Swiggy"})
+
+// Restaurants
+CREATE (r1:Restaurant {name:"Hotel A", area:"Nashik", rating:5}),
+ (r2:Restaurant {name:"Hotel B", area:"Pune", rating:3}),
+ (r3:Restaurant {name:"Hotel C", area:"Nashik", rating:4})
+
+// Persons
+CREATE (p1:Person {name:"Sahil", city:"Nashik"}),
+ (p2:Person {name:"Simran", city:"Pune"}),
+ (p3:Person {name:"Amit", city:"Nashik"})
+
+// Relationships
+CREATE (p1)-[:ORDERED {date:"2023-01-01"}]->(c2),
+ (p2)-[:ORDERED {date:"2023-01-01"}]->(c2),
+ (p3)-[:ORDERED {date:"2023-01-02"}]->(c1)
+CREATE (p1)-[:RATED {stars:5}]->(c2),
+ (p2)-[:RATED {stars:4}]->(c2),
+ (p3)-[:RATED {stars:3}]->(c1)
+CREATE (c1)-[:PARTNERED_WITH]->(r2),
+ (c2)-[:PARTNERED_WITH]->(r1),
+ (c2)-[:PARTNERED_WITH]->(r3)
+CREATE (p1)-[:RECOMMENDED]->(p2)
+
+ Queries
+a) Count number of customers who placed order on “1/1/2023”
+MATCH (p:Person)-[o:ORDERED]->(c:Company)
+WHERE o.date="2023-01-01"
+RETURN count(p) AS no_of_customers
+
+b) List names of customers whose name starts with S and ordered via Swiggy
+MATCH (p:Person)-[:ORDERED]->(c:Company {name:"Swiggy"})
+WHERE p.name STARTS WITH "S"
+RETURN p.name
+
+c) List names of restaurants with high rating (>=4)
+MATCH (r:Restaurant)
+WHERE r.rating >= 4
+RETURN r.name
+
+d) List the most recommended hotels in Nashik
+MATCH (p:Person)-[:ORDERED]->(c:Company)-[:PARTNERED_WITH]->(r:Restaurant)
+WHERE r.area="Nashik"
+RETURN r.name, count(p) AS recommendations
+ORDER BY recommendations DESC
+LIMIT 1
